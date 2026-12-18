@@ -129,6 +129,15 @@ final class LiveCodexRadarContractTests: XCTestCase {
             homepageCurrent.communityKnowledges.count,
             communityKnowledgeCardCount(in: html)
         )
+        if homepageCurrent.communityKnowledges.isEmpty {
+            let communityURL = AppConstants.codexRadarBaseURL.appending(path: "community/")
+            let (communityData, communityResponse) = try await URLSession.shared.data(from: communityURL)
+            XCTAssertEqual((communityResponse as? HTTPURLResponse)?.statusCode, 200)
+            let communityHTML = try XCTUnwrap(String(data: communityData, encoding: .utf8))
+            let directoryCurrent = try CodexRadarClient.currentByMergingCommunityKnowledge(homepageCurrent, html: communityHTML)
+            XCTAssertGreaterThan(directoryCurrent.communityKnowledges.count, 0)
+            XCTAssertEqual(directoryCurrent.communityKnowledges.count, communityKnowledgeCardCount(in: communityHTML))
+        }
         if containsSiteAnnouncement(in: html) {
             let announcement = try XCTUnwrap(
                 homepageCurrent.siteAnnouncement

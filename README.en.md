@@ -54,6 +54,7 @@ Download the macOS package and SHA256 file, verify the package, install the app 
 - Show Ready when quota or other data is available instead of leaving the header at Waiting.
 - Label the timestamp Updated and prefer the actual quota update time.
 - Retain initial loading, fetch failures, and local quota-limit states.
+- Keep reading community knowledge after its move to a directory page, preserving other data when that page is unavailable.
 
 ### v0.1.83: Sitewide live-speed compatibility
 

@@ -42,7 +42,7 @@ public struct CodexRadarClient {
                   let homepageHTML = try? await fetchHomepageHTML(),
                   let supplemented = try? Self.currentByMergingHomepageSignals(decoded, html: homepageHTML) else {
                 current = decoded
-                return await currentByMergingIntelligenceEfficiency(current)
+                return await currentByMergingOptionalSources(current)
             }
             current = supplemented
         } catch {
@@ -51,12 +51,34 @@ public struct CodexRadarClient {
                 throw error
             }
             let intelligenceEfficiency = try? await fetchIntelligenceEfficiency()
-            return try Self.currentFromHomepageHTML(
+            let fallback = try Self.currentFromHomepageHTML(
                 html,
                 intelligenceEfficiency: intelligenceEfficiency
             )
+            return await currentByMergingOptionalSources(fallback)
         }
-        return await currentByMergingIntelligenceEfficiency(current)
+        return await currentByMergingOptionalSources(current)
+    }
+
+    private func currentByMergingOptionalSources(_ current: RadarCurrent) async -> RadarCurrent {
+        let enriched = await currentByMergingIntelligenceEfficiency(current)
+        // Community cards moved off the homepage. An unavailable directory must
+        // not discard independent quota, IQ, or radar readings.
+        guard enriched.communityKnowledges.isEmpty,
+              enriched.communityKnowledge == nil,
+              let data = try? await fetchData("community/"),
+              let html = String(data: data, encoding: .utf8) else {
+            return enriched
+        }
+        return (try? Self.currentByMergingCommunityKnowledge(enriched, html: html)) ?? enriched
+    }
+
+    static func currentByMergingCommunityKnowledge(_ current: RadarCurrent, html: String) throws -> RadarCurrent {
+        let cards = parseHomepageCommunityKnowledges(html: html)
+        guard !cards.isEmpty else { return current }
+        let data = try JSONSerialization.data(withJSONObject: cards)
+        let knowledge = try JSONDecoder().decode([CommunityKnowledge].self, from: data)
+        return current.withSignals(communityKnowledge: knowledge.first, communityKnowledges: knowledge)
     }
 
     public func fetchModelRatings() async throws -> ModelRatingsEnvelope {

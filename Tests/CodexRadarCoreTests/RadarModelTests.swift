@@ -878,6 +878,24 @@ final class RadarModelTests: XCTestCase {
         XCTAssertEqual(current.communityKnowledges[2].sourceLabel, "查看指南")
     }
 
+    func testCommunityDirectoryAddsCardsWithoutReplacingOtherSignals() throws {
+        let original = try JSONDecoder().decode(RadarCurrent.self, from: Data(#"{"checked_at":"2026-01-01T00:00:00Z","status":"normal"}"#.utf8))
+        let html = """
+        <section class="community-knowledge" id="community-notes">
+          <article class="community-knowledge-card">
+            <div class="community-knowledge-card-main"><h2>Example guide</h2><p>Read the settings.</p></div>
+          </article>
+        </section>
+        """
+        let enriched = try CodexRadarClient.currentByMergingCommunityKnowledge(original, html: html)
+        XCTAssertEqual(enriched.communityKnowledges.count, 1)
+        XCTAssertEqual(enriched.communityKnowledge?.title, "Example guide")
+        XCTAssertEqual(enriched.communityKnowledge?.prompt, "Read the settings.")
+        XCTAssertEqual(enriched.checkedAt, original.checkedAt)
+        XCTAssertEqual(enriched.status, original.status)
+        XCTAssertEqual(try CodexRadarClient.currentByMergingCommunityKnowledge(enriched, html: "<html></html>"), enriched)
+    }
+
     func testCommunityKnowledgeRejectsNonHTTPSourceURL() throws {
         let knowledge = try JSONDecoder().decode(
             CommunityKnowledge.self,
