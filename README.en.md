@@ -49,6 +49,12 @@ Download the macOS package and SHA256 file, verify the package, install the app 
 
 ## What's New
 
+### v0.1.84: Accurate ready status
+
+- Show Ready when quota or other data is available instead of leaving the header at Waiting.
+- Label the timestamp Updated and prefer the actual quota update time.
+- Retain initial loading, fetch failures, and local quota-limit states.
+
 ### v0.1.83: Sitewide live-speed compatibility
 
 - Keep showing model, Harness requests, live tok/s, and request totals after CodexRadar replaced Fast Radar with its sitewide live-speed table.
@@ -61,21 +67,13 @@ Download the macOS package and SHA256 file, verify the package, install the app 
 - Interpolate between readings while keeping reset, refill, and long offline boundaries.
 - Show the actual lookback in the collapsed summary and retain compact single-line rows.
 
-### v0.1.81: Quota depletion forecasts
-
-- See the projected depletion time and remaining duration below quota cards, preferring usage from the last hour.
-- Expand to compare consumption over the last 30 minutes, 1 hour, 2 hours, and 5 hours in one compact row per window.
-- Avoid misleading estimates across resets, refills, gaps, or incomplete history; hide or default-expand it in Layout.
-
-### v0.1.80: Quieter connection recovery
-
-- Keep existing quota displayed normally through brief outages and restarts while refreshing automatically in the background.
-- Recreate the standalone quota connection and retry once after temporary network failures or timeouts.
-- Remove repeated Saved labels and transient connection notices; keep the quota update time in quota details.
-- Retain guidance when no data is available, sign-in is required, or another error needs attention.
-
 <details>
 <summary><strong>Earlier releases</strong></summary>
+
+- **v0.1.81**: Projects quota depletion from recent usage with expandable lookback comparisons.
+- **v0.1.80**: Retains existing quota through temporary connection failures while preserving actionable errors.
+
+
 
 - **v0.1.79**: Supports Fast Radar tier tables and the Quota Radar schema 3 plan matrix while retaining older formats.
 

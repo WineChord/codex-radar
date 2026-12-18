@@ -4143,6 +4143,12 @@ struct DashboardMenuView: View {
                 "Last reset was \(DisplayFormatters.compactDateTime(lastResetAt))"
             )
         }
+        if state.hasData {
+            return text("就绪", "Ready")
+        }
+        if state.lastError != nil || state.rateLimitError != nil {
+            return text("数据暂不可用", "Data unavailable")
+        }
         return text("等待", "Waiting")
     }
 
@@ -4174,9 +4180,15 @@ struct DashboardMenuView: View {
             }
             return text("来源 CodexRadar", "Source CodexRadar")
         }
+        guard state.hasData else {
+            return state.lastError != nil || state.rateLimitError != nil
+                ? text("获取失败，请查看连接提示", "Fetch failed; check the connection notice")
+                : text("正在获取数据", "Fetching data")
+        }
+        let updatedAt = state.quotaUpdatedAt ?? state.lastUpdatedAt
         return text(
-            "数据获取 \(DisplayFormatters.compactDateTime(state.lastUpdatedAt))",
-            "Fetched \(DisplayFormatters.compactDateTime(state.lastUpdatedAt))"
+            "数据更新 \(DisplayFormatters.compactDateTime(updatedAt))",
+            "Updated \(DisplayFormatters.compactDateTime(updatedAt))"
         )
     }
 

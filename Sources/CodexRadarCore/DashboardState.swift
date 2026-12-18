@@ -16,6 +16,11 @@ public struct DashboardState: Equatable {
     public var lastError: String?
     public var rateLimitError: String?
 
+    public var hasData: Bool {
+        rateLimits != nil || current != nil || prediction != nil
+            || modelIQ?.latest != nil || modelRatings != nil || radarInsights != nil
+    }
+
     public init(
         rateLimits: RateLimitDashboard? = nil,
         current: RadarCurrent? = nil,
@@ -61,6 +66,12 @@ public struct DashboardState: Equatable {
         }
         if recentResetClosed {
             return "上次 reset 时间"
+        }
+        if hasData {
+            return "就绪"
+        }
+        if lastError != nil || rateLimitError != nil {
+            return "数据暂不可用"
         }
         return "等待"
     }

@@ -148,6 +148,7 @@ Git commit 的 hash 由提交内容决定，所以一个 commit 无法在自己�
 | 121 | [`Prompt-Id: 121 commits`](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+121%22&type=commits) | 放宽额度预估对记录完整性的要求。 |
 | 122 | [`Prompt-Id: 122 commits`](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+122%22&type=commits) | 兼容旧 Fast 雷达迁移后的全站实时均速表。 |
 | 123 | [`Prompt-Id: 123 commits`](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+123%22&type=commits) | 将全站实时均速兼容修复准备为 v0.1.83，并完成正式发布门禁与产物核验。 |
+| 124 | [Prompt-Id: 124 commits](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+124%22&type=commits) | 已有数据时正确显示就绪状态，并明确更新时间与获取失败。 |
 
 ## Prompts
 
@@ -946,4 +947,11 @@ commit 要求是可以点击的链接
 
 ```text
 将已验证的全站实时均速兼容修复作为 v0.1.83 patch 发布；同步应用、安装包、双语 README 与发布说明版本，通过当前 main 的完整 macOS 双架构测试、实时契约、截图、通用 ZIP/DMG 与 SHA256 校验后生成并核验正式 Release。
+```
+
+
+### 124. 顶部数据状态说明
+
+```text
+让仪表盘顶部反映实际数据状态：额度或其他数据已获取时显示就绪，明确区分首次加载与获取失败，保留本机限额和事件提示，并将时间标识为数据更新。验证中英文界面及已有数据保留行为后发布补丁。
 ```
