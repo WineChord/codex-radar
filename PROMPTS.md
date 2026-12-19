@@ -149,6 +149,7 @@ Git commit 的 hash 由提交内容决定，所以一个 commit 无法在自己�
 | 122 | [`Prompt-Id: 122 commits`](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+122%22&type=commits) | 兼容旧 Fast 雷达迁移后的全站实时均速表。 |
 | 123 | [`Prompt-Id: 123 commits`](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+123%22&type=commits) | 将全站实时均速兼容修复准备为 v0.1.83，并完成正式发布门禁与产物核验。 |
 | 124 | [Prompt-Id: 124 commits](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+124%22&type=commits) | 已有数据时正确显示就绪状态，并明确更新时间与获取失败。 |
+| 125 | [Prompt-Id: 125 commits](https://github.com/WineChord/codex-radar/search?q=%22Prompt-Id%3A+125%22&type=commits) | 自动更新失败时恢复旧版。 |
 
 ## Prompts
 
@@ -955,3 +956,7 @@ commit 要求是可以点击的链接
 ```text
 让仪表盘顶部反映实际数据状态：额度或其他数据已获取时显示就绪，明确区分首次加载与获取失败，保留本机限额和事件提示，并将时间标识为数据更新。兼容社区知识迁移至目录页后的读取，验证中英文界面及已有数据保留行为后发布补丁。
 ```
+
+### 125. 自动更新与发布检查
+
+检查 macOS 应用的自动更新与 GitHub 发布流程，验证下载校验、安装失败后的恢复和自动重试行为。

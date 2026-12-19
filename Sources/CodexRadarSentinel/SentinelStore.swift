@@ -342,7 +342,6 @@ final class SentinelStore: NSObject, ObservableObject {
             defaults.set(automaticUpdatesEnabled, forKey: DefaultsKey.automaticUpdatesEnabled)
             if automaticUpdatesEnabled {
                 startAutomaticUpdateChecks()
-                checkForUpdatesNow(automatic: true)
             } else {
                 automaticUpdateTask?.cancel()
                 automaticUpdateTask = nil
@@ -3906,10 +3905,9 @@ final class SentinelStore: NSObject, ObservableObject {
         automaticUpdateTask?.cancel()
         automaticUpdateTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: AppConstants.initialUpdateCheckDelaySeconds * 1_000_000_000)
-            await self?.checkForUpdates(automatic: true)
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: AppConstants.updateCheckIntervalSeconds * 1_000_000_000)
                 await self?.checkForUpdates(automatic: true)
+                try? await Task.sleep(nanoseconds: AppConstants.updateCheckIntervalSeconds * 1_000_000_000)
             }
         }
     }

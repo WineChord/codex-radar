@@ -143,6 +143,12 @@ final class AppUpdater {
         let extractDirectory = workingDirectory.appendingPathComponent("extract", isDirectory: true)
         try fileManager.createDirectory(at: extractDirectory, withIntermediateDirectories: true)
 
+        var installerStarted = false
+        defer {
+            if !installerStarted {
+                try? fileManager.removeItem(at: workingDirectory)
+            }
+        }
         let zipURL = try await download(update.zipAsset.browserDownloadURL, to: workingDirectory)
         let checksumText = try await requestString(update.checksumAsset.browserDownloadURL)
         try verifyChecksum(for: zipURL, assetName: update.zipAsset.name, checksumText: checksumText)
@@ -157,12 +163,14 @@ final class AppUpdater {
             throw AppUpdaterError.unsupportedInstallLocation
         }
 
+        try Task.checkCancellation()
         try launchInstaller(
             sourceBundle: appBundle,
             targetBundle: targetBundle,
             workingDirectory: workingDirectory,
             updateVersion: update.version
         )
+        installerStarted = true
     }
 
     private func requestJSON<T: Decodable>(_ url: URL) async throws -> T {
@@ -302,15 +310,7 @@ final class AppUpdater {
         return version
     }
 
-    private func launchInstaller(
-        sourceBundle: URL,
-        targetBundle: URL,
-        workingDirectory: URL,
-        updateVersion: String
-    ) throws {
-        let scriptURL = workingDirectory.appendingPathComponent("install.sh")
-        let logURL = workingDirectory.appendingPathComponent("install.log")
-        let script = """
+    static let installerScript = """
         #!/bin/bash
         set -euo pipefail
 
@@ -326,8 +326,8 @@ final class AppUpdater {
         exec >> "$log_file" 2>&1
 
         working_directory="$(/usr/bin/dirname "$log_file")"
-        staged_bundle="$working_directory/staged.app"
-        backup_bundle="$working_directory/backup.app"
+        swap_directory=""
+        original_moved=0
 
         record_failure() {
           /usr/bin/defaults write "$defaults_domain" "$failure_version_key" "$update_version" >/dev/null 2>&1 || true
@@ -335,8 +335,14 @@ final class AppUpdater {
         }
 
         restore_and_open() {
-          if [ ! -d "$target_bundle" ] && [ -d "$backup_bundle" ]; then
-            /usr/bin/ditto "$backup_bundle" "$target_bundle" || true
+          if [ "$original_moved" = 1 ]; then
+            if [ -e "$target_bundle" ]; then
+              /bin/mv "$target_bundle" "$swap_directory/rejected.app" || return 1
+            fi
+            /bin/mv "$backup_bundle" "$target_bundle" || return 1
+          fi
+          if [ -n "$swap_directory" ]; then
+            /bin/rm -rf "$swap_directory"
           fi
           if [ -d "$target_bundle" ]; then
             /usr/bin/open "$target_bundle" || true
@@ -366,21 +372,32 @@ final class AppUpdater {
           exit 1
         fi
 
-        /bin/rm -rf "$staged_bundle" "$backup_bundle"
+        # Keep both renames on the installation volume, even when TMPDIR is elsewhere.
+        swap_directory="$(/usr/bin/mktemp -d "$(/usr/bin/dirname "$target_bundle")/.radar.XXXXXXXX")"
+        staged_bundle="$swap_directory/staged.app"
+        backup_bundle="$swap_directory/backup.app"
         /usr/bin/ditto "$source_bundle" "$staged_bundle"
         /usr/bin/codesign --verify --deep --strict "$staged_bundle"
-
-        if [ -d "$target_bundle" ]; then
-          /usr/bin/ditto "$target_bundle" "$backup_bundle"
-        fi
-        /bin/rm -rf "$target_bundle"
+        /bin/mv "$target_bundle" "$backup_bundle"
+        original_moved=1
         /bin/mv "$staged_bundle" "$target_bundle"
         /usr/bin/codesign --verify --deep --strict "$target_bundle"
-        /usr/bin/defaults delete "$defaults_domain" "$failure_version_key" >/dev/null 2>&1 || true
-        /usr/bin/defaults delete "$defaults_domain" "$failure_at_key" >/dev/null 2>&1 || true
         /usr/bin/open "$target_bundle"
         trap - EXIT
+        /usr/bin/defaults delete "$defaults_domain" "$failure_version_key" >/dev/null 2>&1 || true
+        /usr/bin/defaults delete "$defaults_domain" "$failure_at_key" >/dev/null 2>&1 || true
+        /bin/rm -rf "$swap_directory" "$working_directory"
         """
+
+    private func launchInstaller(
+        sourceBundle: URL,
+        targetBundle: URL,
+        workingDirectory: URL,
+        updateVersion: String
+    ) throws {
+        let scriptURL = workingDirectory.appendingPathComponent("install.sh")
+        let logURL = workingDirectory.appendingPathComponent("install.log")
+        let script = Self.installerScript
         try script.write(to: scriptURL, atomically: true, encoding: .utf8)
         try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
         try runProcess("/bin/bash", arguments: ["-n", scriptURL.path])

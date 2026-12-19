@@ -55,6 +55,7 @@ Download the macOS package and SHA256 file, verify the package, install the app 
 - Label the timestamp Updated and prefer the actual quota update time.
 - Retain initial loading, fetch failures, and local quota-limit states.
 - Keep reading community knowledge after its move to a directory page, preserving other data when that page is unavailable.
+- If signature verification fails after replacement or macOS rejects the launch request, the updater tries to restore and reopen the previous version.
 
 ### v0.1.83: Sitewide live-speed compatibility
 
@@ -199,7 +200,7 @@ Notification sound is off by default and can be enabled separately.
 
 Automatic updates are on by default. The app checks after launch and every six hours, downloads the latest GitHub Release, verifies its SHA256, replaces the installed app, and reopens it.
 
-If verification or installation fails, the current version stays in place and the menu explains why. Automatic retries for the same version cool down briefly, while `Check for Updates` remains available immediately.
+After an installation error, the updater attempts recovery and pauses automatic retries for that version. `Check for Updates` remains available immediately.
 
 ## Privacy and Security
 
